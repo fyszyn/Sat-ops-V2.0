@@ -1,0 +1,59 @@
+# ros_gz_bridge.yaml — Space Inspector Topic Mapping (Gazebo Fortress <-> ROS 2 Humble)
+#
+# Launch with:
+#   ros2 run ros_gz_bridge parameter_bridge \
+#     --ros-args -p config_file:=config/ros_gz_bridge.yaml
+#
+# Note: On ROS 2 Humble + Gazebo Fortress:
+#   - `ros_gz_bridge` accepts `gz.msgs.*` (shown below).
+#   - If using the legacy `ros_ign_bridge` package, replace `gz.msgs.` with `ignition.msgs.`.
+#   - All units are standard ROS 2 SI (meters, radians, m/s, rad/s, seconds).
+
+# Simulation clock (keeps ROS 2 header.stamp aligned with Gazebo physics)
+- ros_topic_name: "/clock"
+  gz_topic_name: "/clock"
+  ros_type_name: "rosgraph_msgs/msg/Clock"
+  gz_type_name: "gz.msgs.Clock"
+  direction: GZ_TO_ROS
+
+# 1. RGB Camera (uint8 / rgb8)
+- ros_topic_name: "/inspector/rgb/image_raw"
+  gz_topic_name: "/inspector/rgb/image_raw"
+  ros_type_name: "sensor_msgs/msg/Image"
+  gz_type_name: "gz.msgs.Image"
+  direction: GZ_TO_ROS
+
+# 2. Thermal Camera (32FC1 in Kelvin by default in Gazebo; subtract 273.15 for °C)
+- ros_topic_name: "/inspector/thermal/image_raw"
+  gz_topic_name: "/inspector/thermal/image_raw"
+  ros_type_name: "sensor_msgs/msg/Image"
+  gz_type_name: "gz.msgs.Image"
+  direction: GZ_TO_ROS
+
+# 3. Depth Camera (32FC1 in meters in Gazebo; multiply by 1000.0 for mm in DefectDetector)
+- ros_topic_name: "/inspector/depth/image_raw"
+  gz_topic_name: "/inspector/depth/image_raw"
+  ros_type_name: "sensor_msgs/msg/Image"
+  gz_type_name: "gz.msgs.Image"
+  direction: GZ_TO_ROS
+
+# 4. IMU Sensor (frame_id: imu_link)
+- ros_topic_name: "/inspector/imu"
+  gz_topic_name: "/inspector/imu"
+  ros_type_name: "sensor_msgs/msg/Imu"
+  gz_type_name: "gz.msgs.IMU"
+  direction: GZ_TO_ROS
+
+# 5. Inspector Odometry (frame_id: odom, child_frame_id: base_link)
+- ros_topic_name: "/inspector/odom"
+  gz_topic_name: "/inspector/odom"
+  ros_type_name: "nav_msgs/msg/Odometry"
+  gz_type_name: "gz.msgs.Odometry"
+  direction: GZ_TO_ROS
+
+# 6. Velocity Commands from MissionBrain (body frame: base_link, m/s & rad/s)
+- ros_topic_name: "/inspector/cmd_vel"
+  gz_topic_name: "/inspector/cmd_vel"
+  ros_type_name: "geometry_msgs/msg/Twist"
+  gz_type_name: "gz.msgs.Twist"
+  direction: ROS_TO_GZ
